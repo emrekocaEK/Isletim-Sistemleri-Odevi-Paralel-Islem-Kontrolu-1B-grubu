@@ -35,26 +35,34 @@ Bu proje, C dilinde POSIX iş parçacıkları (`pthread`), semaforlar (`sem_t`) 
 
 ```text
 .
-├── Makefile
-├── README.md
+.
+├── makefile
+├── readme.md
 ├── configs/
 │   ├── exp1.txt
 │   ├── exp2.txt
 │   ├── exp3.txt
 │   ├── exp4.txt
-│   └── exp5.txt
-├── src/
-│   ├── main.c
-│   ├── buffer.c / buffer.h
-│   ├── producer.c / producer.h
-│   ├── consumer.c / consumer.h
-│   ├── monitor.c / monitor.h
-│   ├── txtConfig.c / txtConfig.h
-│   └── common/
-│       ├── utils.c
-│       └── utils.h
-└── docs/
-    └── REPORT.pdf
+│   ├── exp5.txt
+│   └── exp6.txt
+├── docs/
+│   └── İşletim Sistemleri Dersi Projesi Teknik Raporu.pdf
+├── include/
+│   ├── buffer.h
+│   ├── consumer.h
+│   ├── monitor.h
+│   ├── producer.h
+│   ├── txtConfig.h
+│   └── utils.h
+├── internal_lib/
+└── src/
+    ├── buffer.c
+    ├── consumer.c
+    ├── main.c
+    ├── monitor.c
+    ├── producer.c
+    ├── txtConfig.c
+    └── utils.c
 ```
 
 ---
