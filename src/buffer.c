@@ -251,11 +251,9 @@ int buf_pop(
     return 0;
 }
 
-// bufferı kapatmak için fonksiyon içinde hata tespitleriyle yapıldı.
+// bufferı kapatmak için fonksiyon
 void buf_close(Buffer *b, int wake_count) {
     if (!b) return;
-
-    fprintf(stderr, "[CLOSE 1] %s mutex bekleniyor...\n", b->Name);
 
     int result = pthread_mutex_lock(&b->mtx);
 
@@ -264,14 +262,10 @@ void buf_close(Buffer *b, int wake_count) {
         return;
     }
 
-    fprintf(stderr, "[CLOSE 2] %s mutex alindi.\n", b->Name);
-
     int already_closed = b->is_closed;
     b->is_closed = 1;
 
     pthread_mutex_unlock(&b->mtx);
-
-    fprintf(stderr, "[CLOSE 3] %s kapatildi ve mutex birakildi.\n", b->Name);
 
     if (already_closed) return;
 
@@ -286,7 +280,4 @@ void buf_close(Buffer *b, int wake_count) {
             perror("FullCount sem_post hatasi");
         }
     }
-
-    fprintf(stderr, "[CLOSE 4] %s bekleyen thread bildirimleri tamamlandi.\n",
-            b->Name);
 }

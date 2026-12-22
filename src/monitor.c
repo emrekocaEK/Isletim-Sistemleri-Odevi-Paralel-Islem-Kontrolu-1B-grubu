@@ -174,7 +174,12 @@ static void mon_printReport(Monitor *m, double duration_sec) {
     printf("Ortalama Bekleme Suresi         : %.6f ms\n", avg_wait_ms);
     printf("Toplam Kritik Bolge Suresi      : %.3f ms\n", (double)total_critical_section_ms);
     printf("Ortalama Kritik Bolge Suresi    : %.6f ms\n", avg_critical_ms);
+    double deadlock_freq_min = (duration_sec > 0.0)
+        ? ((double)deadlock_count * 60.0) / duration_sec
+        : 0.0;
+
     printf("Tespit Edilen Deadlock          : %d\n", deadlock_count);
+    printf("Kilitlenme Sikligi              : %.2f olay/dk\n", deadlock_freq_min);
     printf("Ilerleme Durmasi Uyarisi        : %d\n", no_progress_warning_count);
 
     printf("=====================================================================\n");

@@ -1,0 +1,10 @@
+dist/
+obj/
+internal_lib/*.a
+*.o
+*.d
+*.exe
+*.log
+.vscode/
+.env
+.env.*

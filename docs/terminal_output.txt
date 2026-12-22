@@ -1,0 +1,110 @@
+======================================================================
+1) DERLEME (make clean && make)
+======================================================================
+$ make clean && make
+rm -rf obj dist internal_lib/*.a
+mkdir -p obj dist internal_lib
+gcc -std=c11 -D_GNU_SOURCE -Wall -Wextra -g -Iinclude -Iinternal_lib/include -Iexternal_lib/include  -c src/buffer.c -o obj/buffer.o
+gcc -std=c11 -D_GNU_SOURCE -Wall -Wextra -g -Iinclude -Iinternal_lib/include -Iexternal_lib/include  -c src/consumer.c -o obj/consumer.o
+gcc -std=c11 -D_GNU_SOURCE -Wall -Wextra -g -Iinclude -Iinternal_lib/include -Iexternal_lib/include  -c src/main.c -o obj/main.o
+gcc -std=c11 -D_GNU_SOURCE -Wall -Wextra -g -Iinclude -Iinternal_lib/include -Iexternal_lib/include  -c src/monitor.c -o obj/monitor.o
+gcc -std=c11 -D_GNU_SOURCE -Wall -Wextra -g -Iinclude -Iinternal_lib/include -Iexternal_lib/include  -c src/producer.c -o obj/producer.o
+gcc -std=c11 -D_GNU_SOURCE -Wall -Wextra -g -Iinclude -Iinternal_lib/include -Iexternal_lib/include  -c src/txtConfig.c -o obj/txtConfig.o
+gcc -std=c11 -D_GNU_SOURCE -Wall -Wextra -g -Iinclude -Iinternal_lib/include -Iexternal_lib/include  -c src/utils.c -o obj/utils.o
+gcc obj/buffer.o obj/consumer.o obj/main.o obj/monitor.o obj/producer.o obj/txtConfig.o obj/utils.o -o dist/sim  -pthread -lm
+
+======================================================================
+2) DENEY 1 - DUSUK YUK ORNEK CIKTISI (configs/exp1.txt, 3 sn orneklem)
+======================================================================
+$ ./dist/sim configs/exp1.txt
+[INFO] Normal Producer-Consumer modu etkin.
+[0 ms] Is parcacigi P1, A kilidini aldi
+[0 ms] P1, A tamponuna 1000 degerini ekledi (Tail=0)
+[0 ms] Is parcacigi P1, A kilidini birakti
+[0 ms] Is parcacigi P2, A kilidini aldi
+[0 ms] P2, A tamponuna 2000 degerini ekledi (Tail=1)
+[0 ms] Is parcacigi P2, A kilidini birakti
+[0 ms] Is parcacigi C1, A kilidini aldi
+[0 ms] C1, A tamponundan 1000 degerini aldi (Head=0)
+[0 ms] Is parcacigi C1, A kilidini birakti
+[0 ms] Is parcacigi C2, A kilidini aldi
+[0 ms] C2, A tamponundan 2000 degerini aldi (Head=1)
+[0 ms] Is parcacigi C2, A kilidini birakti
+[10 ms] Is parcacigi P1, A kilidini aldi
+[10 ms] P1, A tamponuna 1001 degerini ekledi (Tail=2)
+[10 ms] Is parcacigi P1, A kilidini birakti
+[10 ms] Is parcacigi P2, A kilidini aldi
+[10 ms] P2, A tamponuna 2001 degerini ekledi (Tail=3)
+[10 ms] Is parcacigi P2, A kilidini birakti
+[10 ms] Is parcacigi C1, A kilidini aldi
+[10 ms] C1, A tamponundan 1001 degerini aldi (Head=2)
+[10 ms] Is parcacigi C1, A kilidini birakti
+[10 ms] Is parcacigi C2, A kilidini aldi
+[10 ms] C2, A tamponundan 2001 degerini aldi (Head=3)
+[10 ms] Is parcacigi C2, A kilidini birakti
+[20 ms] Is parcacigi P2, A kilidini aldi
+[20 ms] P2, A tamponuna 2002 degerini ekledi (Tail=4)
+[20 ms] Is parcacigi P2, A kilidini birakti
+[20 ms] Is parcacigi C1, A kilidini aldi
+[20 ms] C1, A tamponundan 2002 degerini aldi (Head=4)
+[20 ms] Is parcacigi C1, A kilidini birakti
+[20 ms] Is parcacigi P1, A kilidini aldi
+... (ara log satirlari okunabilirlik icin kisaltildi; toplam 3569 satir) ...
+==================== PERFORMANS VE ANALIZ RAPORU ====================
+Calisma Suresi                  : 3.00 sn
+Toplam Uretilen Oge             : 592
+Toplam Tuketilen Oge            : 592
+Verim (Throughput)              : 394.67 islem/sn
+Semaphore Bekleme Toplami       : 7.000 ms
+Mutex Bekleme Toplami           : 0.000 ms
+Toplam Bloke Olma Suresi        : 7.000 ms
+Ortalama Bekleme Suresi         : 0.005912 ms
+Toplam Kritik Bolge Suresi      : 0.000 ms
+Ortalama Kritik Bolge Suresi    : 0.000000 ms
+Tespit Edilen Deadlock          : 0
+Kilitlenme Sikligi              : 0.00 olay/dk
+Ilerleme Durmasi Uyarisi        : 0
+=====================================================================
+
+======================================================================
+3) DENEY 3 - KILITLENME TESPIT VE KURTARMA (configs/exp3.txt, 3 sn orneklem)
+======================================================================
+$ ./dist/sim configs/exp3.txt
+[EXP3] Ters mutex sirasi testi etkinlestirildi (tespit + duzeltme).
+C1: A -> B
+C4: B -> A
+[1 ms] [WAIT] C4 B tutuyor, A bekliyor (diger: C1).
+[1 ms] [WAIT] C1 A tutuyor, B bekliyor (diger: C4).
+[10 ms] [DEADLOCK TESPIT EDILDI]
+[10 ms] [DEADLOCK COZULDU] C1, A kilidini birakarak geri cekildi ve devam ediyor.
+[10 ms] [DEADLOCK COZULDU] C4, B kilidini birakarak geri cekildi ve devam ediyor.
+[291 ms] [KAPASITE DEADLOCK COZULDU] C3, B dolu oldugu icin 4000 degerini serbest birakti, devam ediliyor.
+[301 ms] [KAPASITE DEADLOCK COZULDU] C2, B dolu oldugu icin 3001 degerini serbest birakti, devam ediliyor.
+[551 ms] [KAPASITE DEADLOCK COZULDU] C1, B dolu oldugu icin 4001 degerini serbest birakti, devam ediliyor.
+[561 ms] [KAPASITE DEADLOCK COZULDU] C2, B dolu oldugu icin 2003 degerini serbest birakti, devam ediliyor.
+[812 ms] [KAPASITE DEADLOCK COZULDU] C1, B dolu oldugu icin 1004 degerini serbest birakti, devam ediliyor.
+[821 ms] [KAPASITE DEADLOCK COZULDU] C2, B dolu oldugu icin 2001 degerini serbest birakti, devam ediliyor.
+[1072 ms] [KAPASITE DEADLOCK COZULDU] C1, B dolu oldugu icin 1000 degerini serbest birakti, devam ediliyor.
+[1082 ms] [KAPASITE DEADLOCK COZULDU] C2, B dolu oldugu icin 4002 degerini serbest birakti, devam ediliyor.
+[1332 ms] [KAPASITE DEADLOCK COZULDU] C1, B dolu oldugu icin 3002 degerini serbest birakti, devam ediliyor.
+[1342 ms] [KAPASITE DEADLOCK COZULDU] C2, B dolu oldugu icin 1001 degerini serbest birakti, devam ediliyor.
+[1342 ms] [KAPASITE DEADLOCK COZULDU] C3, B dolu oldugu icin 2006 degerini serbest birakti, devam ediliyor.
+[1592 ms] [KAPASITE DEADLOCK COZULDU] C1, B dolu oldugu icin 3000 degerini serbest birakti, devam ediliyor.
+... (tekrarlayan kapasite kurtarma satirlari kisaltildi) ...
+[MAIN SON OZET] Deadlock tespit edildi ve duzeltildi: C1 (A) <-> C4 (B)
+
+==================== PERFORMANS VE ANALIZ RAPORU ====================
+Calisma Suresi                  : 3.00 sn
+Toplam Uretilen Oge             : 84
+Toplam Tuketilen Oge            : 74
+Verim (Throughput)              : 52.67 islem/sn
+Semaphore Bekleme Toplami       : 17140.000 ms
+Mutex Bekleme Toplami           : 48.000 ms
+Toplam Bloke Olma Suresi        : 17188.000 ms
+Ortalama Bekleme Suresi         : 94.439560 ms
+Toplam Kritik Bolge Suresi      : 19.000 ms
+Ortalama Kritik Bolge Suresi    : 0.118750 ms
+Tespit Edilen Deadlock          : 23
+Kilitlenme Sikligi              : 460.00 olay/dk
+Ilerleme Durmasi Uyarisi        : 0
+=====================================================================

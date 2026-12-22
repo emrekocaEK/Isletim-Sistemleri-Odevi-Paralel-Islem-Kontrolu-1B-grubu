@@ -35,7 +35,7 @@ Bu proje, C dilinde POSIX iş parçacıkları (`pthread`), semaforlar (`sem_t`) 
 
 ```text
 .
-.
+├── .gitignore
 ├── makefile
 ├── readme.md
 ├── configs/
@@ -46,7 +46,8 @@ Bu proje, C dilinde POSIX iş parçacıkları (`pthread`), semaforlar (`sem_t`) 
 │   ├── exp5.txt
 │   └── exp6.txt
 ├── docs/
-│   └── İşletim Sistemleri Dersi Projesi Teknik Raporu.pdf
+│   ├── REPORT.pdf
+│   └── terminal_output.txt
 ├── include/
 │   ├── buffer.h
 │   ├── consumer.h
@@ -54,7 +55,6 @@ Bu proje, C dilinde POSIX iş parçacıkları (`pthread`), semaforlar (`sem_t`) 
 │   ├── producer.h
 │   ├── txtConfig.h
 │   └── utils.h
-├── internal_lib/
 └── src/
     ├── buffer.c
     ├── consumer.c

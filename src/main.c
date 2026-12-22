@@ -634,7 +634,6 @@ int main(int argc, char **argv) {
     sleepMs((long)cfg.sure_sn * 1000L);
 
     fflush(stdout);
-    fprintf(stderr, "\n[DEBUG 1] Calisma suresi doldu.\n");
 
     pthread_mutex_lock(&mon->mtx);
     mon->is_running = 0;
@@ -642,38 +641,27 @@ int main(int argc, char **argv) {
     pthread_cond_broadcast(&mon->exp3_cond);
     pthread_mutex_unlock(&mon->mtx);
 
-    fprintf(stderr, "[DEBUG 2] Sistem durduruldu.\n");
-
     if (exp3_barrier_initialized) {
         deadlock_barrier_cancel(&exp3_barrier);
     }
 
     for (int i = 0; i < cfg.tampon_sayisi; i++) {
         if (bufs[i] != NULL && bufs[i]->close_buffer != NULL) {
-            fprintf(stderr, "[DEBUG] %s close cagriliyor.\n", bufs[i]->Name);
             bufs[i]->close_buffer(bufs[i], started);
-            fprintf(stderr, "[DEBUG] %s close tamamlandi.\n", bufs[i]->Name);
         }
     }
 
-    fprintf(stderr, "[DEBUG 3] Tamponlar kapatildi.\n");
-
     if (mon_thread_created) {
-        fprintf(stderr, "[DEBUG 4] Monitor thread bekleniyor...\n");
         pthread_join(mon_thread, NULL);
         mon_thread_created = 0;
-        fprintf(stderr, "[DEBUG 5] Monitor thread sonlandi.\n");
     }
 
     for (int i = 0; i < started; i++) {
-        fprintf(stderr, "[DEBUG] Worker %d bekleniyor...\n", i);
         pthread_join(threads[i], NULL);
-        fprintf(stderr, "[DEBUG] Worker %d sonlandi.\n", i);
     }
     workers_joined = 1;
 
     fflush(stdout);
-    fprintf(stderr, "[DEBUG 6] Rapor fonksiyonu cagriliyor.\n");
 
     pthread_mutex_lock(&mon->mtx);
     if (mon->exp3_test_active && mon->exp3_deadlock_detected) {
@@ -686,7 +674,6 @@ int main(int argc, char **argv) {
     mon->printReport(mon, (double)cfg.sure_sn);
 
     fflush(stdout);
-    fprintf(stderr, "[DEBUG 7] Rapor tamamlandi.\n");
 
 cleanup:
     if (mon) {
