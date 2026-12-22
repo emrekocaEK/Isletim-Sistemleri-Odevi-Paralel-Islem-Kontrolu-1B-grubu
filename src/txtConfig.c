@@ -46,59 +46,84 @@ static TxtIsci *isci_bul_veya_ekle(txtConfig *cfg, const char *ad) {
     return w;
 }
 
-// Tampon satirini cozer: A[22], B[12] 
+// Tampon satirini cozer: A[22], B[12]
 static int tampon_coz(txtConfig *cfg, const char *satir) {
     const char *sol = strchr(satir, '[');
     const char *sag = strchr(satir, ']');
-    if (!sol || !sag || sag <= sol + 1) {
+    if (!sol || !sag || sag <= sol + 1 || *(sag + 1) != '\0') {
         return -1;
     }
 
-    size_t ad_uz = (size_t)(sol - satir);
-    if (ad_uz == 0 || ad_uz >= TXT_AD_UZUNLUK || cfg->tampon_sayisi >= TXT_MAX_TAMPON) {
+    size_t ham_ad_uz = (size_t)(sol - satir);
+    if (ham_ad_uz == 0 || ham_ad_uz >= TXT_AD_UZUNLUK || cfg->tampon_sayisi >= TXT_MAX_TAMPON) {
         return -1;
     }
 
-    char sayi[32];
+    char ad_buf[TXT_AD_UZUNLUK];
+    memcpy(ad_buf, satir, ham_ad_uz);
+    ad_buf[ham_ad_uz] = '\0';
+    char *ad = bosluk_kirp(ad_buf);
+    if (!*ad) {
+        return -1;
+    }
+
+    // Ayni isimle birden fazla tampon tanimlanmasini engelle
+    if (txtConfig_tampon_bul(cfg, ad) >= 0) {
+        return -1;
+    }
+
+    char sayi_buf[32];
     size_t s_uz = (size_t)(sag - sol - 1);
-    if (s_uz >= sizeof(sayi)) {
+    if (s_uz >= sizeof(sayi_buf)) {
         return -1;
     }
-    memcpy(sayi, sol + 1, s_uz);
-    sayi[s_uz] = '\0';
+    memcpy(sayi_buf, sol + 1, s_uz);
+    sayi_buf[s_uz] = '\0';
+    char *sayi = bosluk_kirp(sayi_buf);
 
     char *son = NULL;
     long kap = strtol(sayi, &son, 10);
-    if (son == sayi || *son != '\0' || kap < 0) {
+    if (son == sayi || *son != '\0' || kap <= 0) {
         return -1;
     }
 
     TxtTampon *t = &cfg->tamponlar[cfg->tampon_sayisi++];
-    memcpy(t->ad, satir, ad_uz);
-    t->ad[ad_uz] = '\0';
+    snprintf(t->ad, sizeof(t->ad), "%s", ad);
     t->kapasite = (int)kap;
     return 0;
 }
 
-// Baglanti satirini cozer: P1>A, A>C1, B>C3>A 
+// Baglanti satirini cozer: P1>A, A>C1, B>C3>A
 static int rota_coz(txtConfig *cfg, const char *satir) {
     char parca[3][TXT_AD_UZUNLUK];
     int adet = 0;
     const char *cur = satir;
 
-    while (*cur && adet < 3) {
+    for (;;) {
+        if (adet >= 3) {
+            return -1;
+        }
         const char *ok = strchr(cur, '>');
         size_t uz = ok ? (size_t)(ok - cur) : strlen(cur);
         if (uz == 0 || uz >= TXT_AD_UZUNLUK) {
             return -1;
         }
-        memcpy(parca[adet], cur, uz);
-        parca[adet][uz] = '\0';
+        char gecici[TXT_AD_UZUNLUK];
+        memcpy(gecici, cur, uz);
+        gecici[uz] = '\0';
+        char *temiz = bosluk_kirp(gecici);
+        if (!*temiz) {
+            return -1;
+        }
+        snprintf(parca[adet], sizeof(parca[adet]), "%s", temiz);
         adet++;
         if (!ok) {
             break;
         }
         cur = ok + 1;
+        if (*cur == '\0') {
+            return -1;
+        }
     }
 
     if (adet == 2) {
@@ -232,11 +257,47 @@ int txtConfig_yukle(txtConfig *cfg, const char *dosya_yolu, char *hata, size_t h
 
     fclose(fp);
 
+    if (cfg->sure_sn <= 0) {
+        if (hata && hata_uz) {
+            snprintf(hata, hata_uz, "Gecerli bir calisma suresi (t:...) belirtilmedi");
+        }
+        return -1;
+    }
+
+    if (cfg->tampon_sayisi <= 0) {
+        if (hata && hata_uz) {
+            snprintf(hata, hata_uz, "En az bir tampon tanimlanmali");
+        }
+        return -1;
+    }
+
     if (cfg->isci_sayisi < 3) {
         if (hata && hata_uz) {
             snprintf(hata, hata_uz, "En az 3 is parcacigi gerekli");
         }
         return -1;
+    }
+
+    // Tum is parcaciklarinin gecerli rota ve tanimli tamponlara sahip oldugunu dogrula
+    for (int i = 0; i < cfg->isci_sayisi; i++) {
+        const TxtIsci *w = &cfg->isciler[i];
+        int giris_gerekli = (w->rol == TXT_ROL_TUKETICI || w->rol == TXT_ROL_AKTARICI);
+        int cikis_gerekli = (w->rol == TXT_ROL_URETICI || w->rol == TXT_ROL_AKTARICI);
+
+        if (giris_gerekli &&
+            (!w->giris_tamponu[0] || txtConfig_tampon_bul(cfg, w->giris_tamponu) < 0)) {
+            if (hata && hata_uz) {
+                snprintf(hata, hata_uz, "%s icin gecerli giris tamponu tanimlanmamis", w->ad);
+            }
+            return -1;
+        }
+        if (cikis_gerekli &&
+            (!w->cikis_tamponu[0] || txtConfig_tampon_bul(cfg, w->cikis_tamponu) < 0)) {
+            if (hata && hata_uz) {
+                snprintf(hata, hata_uz, "%s icin gecerli cikis tamponu tanimlanmamis", w->ad);
+            }
+            return -1;
+        }
     }
 
     return 0;

@@ -36,16 +36,15 @@ Buffer* buf_init(int Capacity, char* name) {
 
     if (!new_Buffer) return NULL;
 
-    new_Buffer->this_bf = new_Buffer;
-    new_Buffer->Name = name;
     new_Buffer->List = (int*)malloc(sizeof(int) * (size_t)Capacity);
-
-    new_Buffer->is_closed = 0;
-
     if (!new_Buffer->List) {
         free(new_Buffer);
         return NULL;
     }
+
+    new_Buffer->this_bf = new_Buffer;
+    new_Buffer->Name = (name && *name) ? name : "Bilinmeyen";
+    new_Buffer->is_closed = 0;
 
     new_Buffer->buf_push = buf_push;
     new_Buffer->buf_pop = buf_pop;
@@ -159,13 +158,13 @@ int buf_push(
         perror("FullCount semaphore bildirim hatasi");
     }
 
-    printf("[%lld ms] Is parcacigi %s, %s kilidini aldi\n",
-           lock_time, owner, b->Name);
-
-    printf("[%lld ms] %s, %s tamponuna %d degerini ekledi (Tail=%d)\n",
-           unlock_time, owner, b->Name, val, index);
-
-    printf("[%lld ms] Is parcacigi %s, %s kilidini birakti\n",
+    // Kilit alma, ekleme ve kilit birakma loglarini tek printf cagrisinda yazdirarak
+    // stdout kilit cekismesini azaltir ve satirlarin baska thread'lerle karismasini onler.
+    printf("[%lld ms] Is parcacigi %s, %s kilidini aldi\n"
+           "[%lld ms] %s, %s tamponuna %d degerini ekledi (Tail=%d)\n"
+           "[%lld ms] Is parcacigi %s, %s kilidini birakti\n",
+           lock_time, owner, b->Name,
+           unlock_time, owner, b->Name, val, index,
            unlock_time, owner, b->Name);
 
     return 0;
@@ -239,13 +238,13 @@ int buf_pop(
         perror("EmptyCount semaphore bildirim hatasi");
     }
 
-    printf("[%lld ms] Is parcacigi %s, %s kilidini aldi\n",
-           lock_time, owner, b->Name);
-
-    printf("[%lld ms] %s, %s tamponundan %d degerini aldi (Head=%d)\n",
-           unlock_time, owner, b->Name, val, index);
-
-    printf("[%lld ms] Is parcacigi %s, %s kilidini birakti\n",
+    // Kilit alma, tuketme ve kilit birakma loglarini tek printf cagrisinda yazdirarak
+    // stdout kilit cekismesini azaltir ve satirlarin baska thread'lerle karismasini onler.
+    printf("[%lld ms] Is parcacigi %s, %s kilidini aldi\n"
+           "[%lld ms] %s, %s tamponundan %d degerini aldi (Head=%d)\n"
+           "[%lld ms] Is parcacigi %s, %s kilidini birakti\n",
+           lock_time, owner, b->Name,
+           unlock_time, owner, b->Name, val, index,
            unlock_time, owner, b->Name);
 
     return 0;

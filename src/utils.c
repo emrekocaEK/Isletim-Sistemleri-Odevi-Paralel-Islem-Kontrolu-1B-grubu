@@ -2,7 +2,6 @@
 #include "utils.h"
 #include <time.h>
 #include <errno.h>
-#include "semaphore.h"
 
 // zaman hesaplamak için dğeişkenler
 static struct timespec g_start_ts;
@@ -28,8 +27,9 @@ int sleepMs(long ms) {
 
 // timer ölçümünü başlatma 
 void startProcessTimer(void) {
-    clock_gettime(CLOCK_MONOTONIC, &g_start_ts);
-    g_timer_started = 1;
+    if (clock_gettime(CLOCK_MONOTONIC, &g_start_ts) == 0) {
+        g_timer_started = 1;
+    }
 }
 
 // geçen zamanı hesaplama en altta küsüratı fazla alabilmek için mikro saniyede hesapladık
